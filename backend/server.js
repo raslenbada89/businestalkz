@@ -243,7 +243,29 @@ async function ensureColumn(table, column, definition) {
 }
 
 
+
 async function initializeDatabase() {
+  // NEWS TABLE
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS news (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title_en VARCHAR(500) NOT NULL,
+      title_fr VARCHAR(500) NULL,
+      title_ar VARCHAR(500) NULL,
+      summary_en TEXT NULL,
+      summary_fr TEXT NULL,
+      summary_ar TEXT NULL,
+      source_name VARCHAR(150) NULL,
+      source_url VARCHAR(1000) NOT NULL,
+      image_url VARCHAR(1000) NULL,
+      category VARCHAR(100) NULL,
+      published_at DATETIME NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY unique_news_url (source_url(255))
+    )
+  `);
+
+  // OPPORTUNITIES TABLE
   await db.execute(`
     CREATE TABLE IF NOT EXISTS opportunities (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -263,13 +285,25 @@ async function initializeDatabase() {
     )
   `);
 
-  // Opportunity translations
+  // USERS TABLE
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      password VARCHAR(255) NOT NULL,
+      role VARCHAR(50) DEFAULT 'member',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // OPPORTUNITY TRANSLATIONS
   await ensureColumn("opportunities", "title_fr", "VARCHAR(500) NULL");
   await ensureColumn("opportunities", "title_ar", "VARCHAR(500) NULL");
   await ensureColumn("opportunities", "description_fr", "TEXT NULL");
   await ensureColumn("opportunities", "description_ar", "TEXT NULL");
 
-  // News translations
+  // NEWS TRANSLATIONS
   await ensureColumn("news", "title_fr", "VARCHAR(500) NULL");
   await ensureColumn("news", "title_ar", "VARCHAR(500) NULL");
   await ensureColumn("news", "summary_fr", "TEXT NULL");
